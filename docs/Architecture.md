@@ -1,0 +1,156 @@
+# Architecture
+
+## 1. Architectural goals
+
+Sprint 5 introduces a layered architecture without changing the MVP UI or HTTP contracts. The active production tables remain `classes` and `class_attendees`; the V2 canonical model is added through an additive migration and can be adopted through later dual-write/backfill sprints.
+
+Dependency direction is one-way:
+
+```text
+app / components
+       ↓
+features / API routes
+       ↓
+services
+       ↓
+repositories
+       ↓
+Supabase Database / Storage
+```
+
+UI and route handlers must not import the Supabase client or reference table names.
+
+## 2. Directory structure
+
+```text
+app/                  Next.js pages and thin API transport adapters
+components/           Presentational and interactive UI components
+features/
+  home/               Home-page server query facade
+  classes/            Class-list/detail server query facade
+  members/            Member-list/detail server query facade
+  uploads/            Browser draft/session handoff
+services/
+  class.service.ts    Validation, Vision-to-persistence mapping, class orchestration
+  stats.service.ts    Attendance aggregation and summary rules
+  upload.service.ts   Hashing, duplicate detection, Vision and Storage orchestration
+  vision.service.ts   Provider selection, prompt, retry and output normalization
+  system.service.ts   Runtime health/status composition
+  member.service.ts   Member aggregation, monthly counts and history
+repositories/
+  class.repository.ts       Legacy class persistence adapter
+  attendance.repository.ts  Attendance fact queries
+  upload.repository.ts      Storage persistence
+  member.repository.ts      Checked-in member history reads
+  supabase/client.ts         Server-only Supabase client factory
+types/
+  domain.ts            Canonical domain entities
+  classes.ts           Class DTOs and compatibility inputs
+  stats.ts             Statistics contracts
+  upload.ts            Upload workflow contracts
+  vision.ts            Versioned Vision schema and types
+  members.ts           Member Center view contracts
+```
+
+## 3. Canonical ER model
+
+```mermaid
+erDiagram
+    GYM ||--o{ COACH : "home gym"
+    GYM ||--o{ MEMBER : "home gym"
+    GYM ||--o{ COURSE : offers
+    GYM ||--o{ UPLOAD : owns
+    UPLOAD ||--o{ VISION_JOB : processed_by
+    GYM ||--o{ CLASS_SESSION : hosts
+    COURSE ||--o{ CLASS_SESSION : schedules
+    COACH ||--o{ CLASS_SESSION : teaches
+    UPLOAD o|--o{ CLASS_SESSION : creates
+    CLASS_SESSION ||--o{ ATTENDANCE : records
+    MEMBER o|--o{ ATTENDANCE : identifies
+```
+
+### Entity responsibilities
+
+| Entity | Responsibility |
+| --- | --- |
+| Gym | Physical operating location and timezone boundary |
+| Coach | Stable coach identity; optionally assigned to a home gym |
+| Member | Stable member identity independent of nickname snapshots |
+| Course | Reusable course definition offered by a gym |
+| ClassSession | One scheduled occurrence of a course |
+| Attendance | Member participation fact and attendance status |
+| Upload | Source file identity, hash, Storage path and processing state |
+| VisionJob | Provider/model/schema execution and structured result |
+
+## 4. Runtime data flows
+
+### Upload and confirmation
+
+```text
+POST /api/upload
+  → UploadService validates and hashes image
+  → ClassRepository checks duplicate hash
+  → VisionService selects Mock/OpenAI provider and validates output
+  → UploadRepository stores the source image
+  → confirmation page receives PendingClassUpload
+  → POST /api/classes
+  → ClassService validates confirmed Vision JSON
+  → ClassRepository writes class + attendees with rollback on failure
+```
+
+### Statistics
+
+```text
+GET /api/stats or /api/export
+  → StatsService calculates Shanghai period boundaries
+  → AttendanceRepository loads attendance facts
+  → StatsService applies checked-in rules and aggregates per member name
+  → API returns the existing response/CSV contract
+```
+
+### Server-rendered pages
+
+```text
+Page → feature/server facade → ClassService/SystemService → Repository → Supabase
+```
+
+### Member Center Phase 1
+
+```text
+/members or /members/[username]
+  → features/members/server
+  → MemberService groups username histories and calculates Shanghai monthly counts
+  → MemberRepository reads checked-in attendance and related class facts
+  → legacy class_attendees/classes compatibility store
+```
+
+Phase 1 deliberately keeps username identity inside the Repository/Service boundary. A later V2 cutover can replace it with stable `member_id` without changing page components.
+
+### Attendance management
+
+```text
+Class detail client component
+  → PUT /api/classes/:id/attendance
+  → ClassService validates the complete attendee set and class ownership
+  → ClassRepository performs one atomic class_attendees upsert
+  → page refreshes; MemberService and StatsService read the updated facts
+```
+
+The browser submits only attendee IDs and desired states. Usernames and `class_id` are reconstructed from repository data inside the service, preventing a client from moving or renaming attendance records.
+
+## 5. Compatibility strategy
+
+1. `202607010002_architecture_v2.sql` only creates new tables/columns.
+2. Current repositories continue using `classes` and `class_attendees`, so existing data and UI remain unchanged.
+3. V2 tables include `legacy_class_id` and `legacy_attendee_id` for deterministic backfill.
+4. A later sprint can add dual-write inside repositories without touching pages, components, or API contracts.
+5. After parity checks, repositories can switch reads to V2 tables; legacy tables can remain as compatibility views until retirement.
+
+## 6. Layer rules
+
+- `app/` handles HTTP/Next.js concerns only.
+- `features/` adapts services into page-oriented view data.
+- `services/` owns validation, orchestration and business rules.
+- `repositories/` owns Supabase query syntax, table names and persistence errors.
+- `types/` is the only shared contract source; Zod schemas live beside their inferred types.
+- Service role credentials and Supabase clients are server-only.
