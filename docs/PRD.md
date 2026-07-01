@@ -6,9 +6,9 @@
 | --- | --- |
 | 产品名称 | 团课约课截图统计 App |
 | 文档状态 | Draft |
-| 当前阶段 | Sprint 6：Member Center Phase 2 |
+| 当前阶段 | Production Feature 1：截图上传记录 |
 | 文档负责人 | 待指定 |
-| 最近更新 | 2026-06-30 |
+| 最近更新 | 2026-07-01 |
 
 > 本文档是项目需求的唯一基准。后续开发必须先参考本文件；范围、规则或验收标准发生变化时，应先更新本文档再实施。
 
@@ -187,3 +187,12 @@
 - 课程详情可进入会员详情；会员详情的课程记录可返回对应课程详情。
 - 页面和组件不得直接访问 Supabase；写入必须经过 ClassService 与 ClassRepository。
 - 保持 Mock Vision 与 Supabase 持久化链路兼容，不修改上传流程。
+
+## 21. Production Feature 1：截图上传记录
+
+- 首页“上传课程截图”入口进入单图选择页面。
+- 图片写入 Supabase Storage 的 `class-screenshots` Bucket。
+- Storage 成功后在 `screenshot_uploads` 创建独立上传记录，保存图片 URL、上传时间和上传状态。
+- 成功完成现有识别流程后进入上传结果页，再由用户继续人工确认。
+- Storage、数据库或识别失败必须向用户提供可理解的反馈。
+- 页面不得直接访问 Supabase，上传记录读写必须通过 UploadService 与 UploadRepository。

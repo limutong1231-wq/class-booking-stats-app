@@ -90,8 +90,10 @@ erDiagram
 POST /api/upload
   → UploadService validates and hashes image
   → ClassRepository checks duplicate hash
-  → VisionService selects Mock/OpenAI provider and validates output
   → UploadRepository stores the source image
+  → UploadRepository creates screenshot_uploads and tracks recognition status
+  → VisionService selects Mock/OpenAI provider and validates output
+  → /upload/result/:id displays the durable upload result
   → confirmation page receives PendingClassUpload
   → POST /api/classes
   → ClassService validates confirmed Vision JSON

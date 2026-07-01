@@ -34,6 +34,7 @@
 - 新增 Member Center Phase 2 课程签到管理：按状态分组、点击切换、统一保存并即时刷新统计。
 - 课程详情增加会员详情入口，会员详情保留课程详情入口，完成双向联通。
 - 新增经 ClassService 校验、ClassRepository 原子 upsert 的签到更新接口。
+- 新增生产截图上传记录、结果页面及 Storage/数据库失败回滚。
 
 ### Changed
 

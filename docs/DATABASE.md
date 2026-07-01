@@ -9,6 +9,7 @@
 - 业务时区：`Asia/Shanghai`
 - 基础迁移：`supabase/migrations/202606300001_sprint1_foundation.sql`
 - V2 架构迁移：`supabase/migrations/202607010002_architecture_v2.sql`
+- 截图上传迁移：`supabase/migrations/202607010003_screenshot_uploads.sql`
 
 ## 2. 实体关系
 
@@ -51,6 +52,15 @@ classes ──< class_attendees >── members
 | `created_at` | timestamptz | 默认 `now()` | 创建时间 |
 
 唯一约束：`(class_id, username)`。
+
+### 3.3 `screenshot_uploads`
+
+| 字段 | 类型 | 约束 | 说明 |
+| --- | --- | --- | --- |
+| `id` | uuid | PK，默认 `gen_random_uuid()` | 上传记录 ID |
+| `image_url` | text | NOT NULL | Storage 公开 URL |
+| `uploaded_at` | timestamptz | NOT NULL，默认 `now()` | 上传时间 |
+| `upload_status` | text | NOT NULL | `uploaded`、`recognized` 或 `recognition_failed` |
 
 ## 4. 索引
 

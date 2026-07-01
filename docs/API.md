@@ -45,7 +45,7 @@
 
 ### `POST /api/upload`
 
-上传图片、生成哈希、检查重复、调用当前 Vision Provider，并保存至 Storage。Mock/OpenAI 模式返回相同的 `extracted` 结构。
+上传图片、生成哈希、检查重复、保存至 Storage、创建 `screenshot_uploads` 记录，并调用当前 Vision Provider。Mock/OpenAI 模式返回相同的 `extracted` 结构。
 
 请求：`multipart/form-data`，字段 `image`。
 
@@ -53,6 +53,7 @@
 
 ```json
 {
+  "upload_id": "uuid",
   "image_url": "https://...",
   "image_hash": "sha256...",
   "provider": "mock",

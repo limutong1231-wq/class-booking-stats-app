@@ -46,6 +46,7 @@ const requiredTables = [
   "classes",
   "class_coaches",
   "class_attendees",
+  "screenshot_uploads",
 ];
 
 console.log("正在检查 Supabase 连接…");
@@ -57,7 +58,7 @@ for (const table of requiredTables) {
   if (error) {
     fail(
       `数据库连接成功，但表 public.${table} 不可用：${error.message}\n` +
-        "请先在 Supabase SQL Editor 执行 supabase/migrations/202606300001_sprint1_foundation.sql。",
+        "请先在 Supabase SQL Editor 按文件名顺序执行 supabase/migrations 中的全部 SQL。",
     );
   }
 }
