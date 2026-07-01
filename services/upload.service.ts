@@ -31,10 +31,11 @@ export const uploadService = {
     }
     let extracted;
     try {
-      extracted = await visionService.extract({ dataUrl: `data:${image.type};base64,${bytes.toString("base64")}` });
+      extracted = await visionService.extract({ imageUrl });
     } catch (error) {
+      console.error("Vision recognition failed after upload", { upload_id: upload.id, error });
       await uploadRepository.updateRecordStatus(upload.id, "recognition_failed").catch((statusError) => console.error("Upload status update failed", statusError));
-      throw new UploadRecognitionError(error instanceof Error ? error.message : "图片识别失败", upload.id);
+      throw new UploadRecognitionError("图片已上传，但 AI 识别暂时失败，请稍后重试", upload.id);
     }
     await uploadRepository.updateRecordStatus(upload.id, "recognized");
     return { upload_id: upload.id, image_url: imageUrl, image_hash: imageHash, provider: visionService.providerName(), extracted };

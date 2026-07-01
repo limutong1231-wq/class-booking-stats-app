@@ -58,31 +58,22 @@
   "image_hash": "sha256...",
   "provider": "mock",
   "extracted": {
-    "schema_version": "1.0",
     "course_name": "课程名称",
-    "class_time": "2026-06-30T11:30:00.000Z",
-    "store_name": "门店",
-    "coach_name": "教练",
-    "attendees": [{ "username": "用户", "attendance_status": "checked_in" }],
-    "raw_text": "OCR 原始文本",
-    "warnings": [],
-    "confidence": {
-      "overall": 0.99,
-      "course_name": 0.99,
-      "class_time": 0.99,
-      "store_name": 0.99,
-      "coach_name": 0.99,
-      "attendees": 0.99
-    }
+    "class_datetime": "2026-06-30T19:30:00+08:00",
+    "studio_name": "门店",
+    "instructor_name": "教练",
+    "members": [{ "name": "用户", "status": "checked_in" }]
   }
 }
 ```
+
+识别失败返回友好错误及 `upload_id`；图片与上传记录保留，课程表不会写入。
 
 ### `POST /api/classes`
 
 保存人工确认后的课程和学员数据。推荐请求格式为 `{ source_image_url, image_hash, vision }`，其中 `vision` 必须匹配 `VisionExtraction`；服务端负责映射兼容字段。旧版平铺请求在过渡期继续兼容。
 
-请求主体包含课程字段、`source_image_url`、`image_hash`、`raw_ocr_text` 和 `attendees`。
+请求主体包含 `source_image_url`、`image_hash` 和人工确认后的严格 Vision JSON。
 
 成功状态：`201 Created`。
 

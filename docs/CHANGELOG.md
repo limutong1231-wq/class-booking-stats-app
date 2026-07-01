@@ -35,6 +35,8 @@
 - 课程详情增加会员详情入口，会员详情保留课程详情入口，完成双向联通。
 - 新增经 ClassService 校验、ClassRepository 原子 upsert 的签到更新接口。
 - 新增生产截图上传记录、结果页面及 Storage/数据库失败回滚。
+- Phase 2 默认优先 OpenAI Vision，使用 Storage URL、Responses API 和严格 Structured Outputs。
+- Vision JSON 更新为课程、时间、场馆、教练与四状态会员名单，并保留 Mock fallback。
 
 ### Changed
 

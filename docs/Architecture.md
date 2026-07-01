@@ -92,7 +92,9 @@ POST /api/upload
   → ClassRepository checks duplicate hash
   → UploadRepository stores the source image
   → UploadRepository creates screenshot_uploads and tracks recognition status
-  → VisionService selects Mock/OpenAI provider and validates output
+  → VisionService selects OpenAI/Mock provider
+  → lib/vision.ts sends the Supabase Storage URL to OpenAI Responses API
+  → strict Structured Output is validated and normalized
   → /upload/result/:id displays the durable upload result
   → confirmation page receives PendingClassUpload
   → POST /api/classes

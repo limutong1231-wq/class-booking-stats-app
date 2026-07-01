@@ -8,7 +8,7 @@ import { visionExtractionSchema, type AttendanceStatus, type VisionConfirmationD
 import { UPLOAD_DRAFT_SESSION_KEY, type PendingClassUpload } from "@/features/uploads/draft";
 
 const statusLabels: Record<AttendanceStatus, string> = {
-  checked_in: "已签到", booked: "已预约", absent: "缺席", cancelled: "已取消", unknown: "待确认",
+  checked_in: "已签到", reserved: "已预约", absent: "缺席", unknown: "待确认",
 };
 
 export function ConfirmationWorkflow() {
@@ -32,9 +32,9 @@ export function ConfirmationWorkflow() {
 
   async function save() {
     if (!pending || !draft) return;
-    const cleaned = { ...draft, course_name: draft.course_name.trim(), store_name: draft.store_name.trim(), coach_name: draft.coach_name.trim(), attendees: draft.attendees.map((item) => ({ ...item, username: item.username.trim() })).filter((item) => item.username) };
+    const cleaned = { ...draft, course_name: draft.course_name.trim(), studio_name: draft.studio_name.trim(), instructor_name: draft.instructor_name.trim(), members: draft.members.map((item) => ({ ...item, name: item.name.trim() })).filter((item) => item.name) };
     const validation = visionExtractionSchema.safeParse(cleaned);
-    if (!validation.success || !cleaned.course_name || !cleaned.class_time || cleaned.attendees.length === 0) {
+    if (!validation.success || !cleaned.course_name || !cleaned.class_datetime || cleaned.members.length === 0) {
       setError("请填写课程名称、日期时间，并保留至少一位有效用户"); return;
     }
     setSaving(true); setError("");
@@ -50,19 +50,19 @@ export function ConfirmationWorkflow() {
   if (!loaded) return <div className="card flex items-center gap-3 p-4 text-sm"><LoaderCircle className="animate-spin text-lime" size={18}/>正在读取识别结果…</div>;
   if (!pending || !draft) return <div className="card p-8 text-center"><p className="text-sm text-zinc-400">没有待确认的课程，请先上传截图。</p><Link className="btn-primary mt-5" href="/upload">返回上传</Link></div>;
 
-  const patch = (field: "course_name" | "class_time" | "store_name" | "coach_name", value: string) => setDraft({ ...draft, [field]: value });
+  const patch = (field: "course_name" | "class_datetime" | "studio_name" | "instructor_name", value: string) => setDraft({ ...draft, [field]: value });
   return <div className="space-y-5">
     <section className="card space-y-5 p-4 md:p-6">
       <div className="rounded-xl border border-amber-400/20 bg-amber-400/10 px-4 py-3"><p className="font-semibold text-amber-200">识别结果待确认</p><p className="mt-1 text-xs text-amber-100/60">请重点核对用户名和签到状态，确认前不会计入统计。</p></div>
       <div className="flex items-start gap-4"><img src={pending.image_url} alt="已上传课程截图" className="h-20 w-16 rounded-lg object-cover"/><div><span className="rounded-full bg-lime/10 px-2 py-1 text-xs uppercase text-lime">{pending.provider} provider</span><h2 className="mt-2 text-xl font-semibold">人工确认</h2><p className="text-xs text-zinc-500">修改完成后保存，随后自动进入课程详情。</p></div></div>
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="课程名称" value={draft.course_name} onChange={(value) => patch("course_name", value)}/>
-        <Field label="日期时间" type="datetime-local" value={toLocalInput(draft.class_time)} onChange={(value) => patch("class_time", value ? new Date(value).toISOString() : "")}/>
-        <Field label="门店" value={draft.store_name} onChange={(value) => patch("store_name", value)}/>
-        <Field label="教练" value={draft.coach_name} onChange={(value) => patch("coach_name", value)}/>
+        <Field label="日期时间" type="datetime-local" value={toLocalInput(draft.class_datetime)} onChange={(value) => patch("class_datetime", value ? new Date(value).toISOString() : "")}/>
+        <Field label="门店" value={draft.studio_name} onChange={(value) => patch("studio_name", value)}/>
+        <Field label="教练" value={draft.instructor_name} onChange={(value) => patch("instructor_name", value)}/>
       </div>
-      <div className="space-y-2"><div className="flex items-center justify-between"><h3 className="font-medium">用户列表 <span className="text-zinc-500">({draft.attendees.length})</span></h3><button className="btn-ghost gap-1 !px-3 !py-2" type="button" onClick={() => setDraft({ ...draft, attendees: [...draft.attendees, { username: "", attendance_status: "checked_in" }] })}><Plus size={15}/>添加</button></div>
-        {draft.attendees.map((attendee, index) => <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2" key={index}><input className="field" aria-label={`用户 ${index + 1}`} value={attendee.username} onChange={(event) => { const attendees = [...draft.attendees]; attendees[index] = { ...attendee, username: event.target.value }; setDraft({ ...draft, attendees }); }}/><select className="field !w-auto" aria-label={`用户 ${index + 1}签到状态`} value={attendee.attendance_status} onChange={(event) => { const attendees = [...draft.attendees]; attendees[index] = { ...attendee, attendance_status: event.target.value as AttendanceStatus }; setDraft({ ...draft, attendees }); }}>{Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select><button className="rounded-lg p-2 text-zinc-500 hover:text-red-400" type="button" aria-label={`删除用户 ${index + 1}`} onClick={() => setDraft({ ...draft, attendees: draft.attendees.filter((_, i) => i !== index) })}><Trash2 size={17}/></button></div>)}
+      <div className="space-y-2"><div className="flex items-center justify-between"><h3 className="font-medium">用户列表 <span className="text-zinc-500">({draft.members.length})</span></h3><button className="btn-ghost gap-1 !px-3 !py-2" type="button" onClick={() => setDraft({ ...draft, members: [...draft.members, { name: "", status: "checked_in" }] })}><Plus size={15}/>添加</button></div>
+        {draft.members.map((member, index) => <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2" key={index}><input className="field" aria-label={`用户 ${index + 1}`} value={member.name} onChange={(event) => { const members = [...draft.members]; members[index] = { ...member, name: event.target.value }; setDraft({ ...draft, members }); }}/><select className="field !w-auto" aria-label={`用户 ${index + 1}签到状态`} value={member.status} onChange={(event) => { const members = [...draft.members]; members[index] = { ...member, status: event.target.value as AttendanceStatus }; setDraft({ ...draft, members }); }}>{Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select><button className="rounded-lg p-2 text-zinc-500 hover:text-red-400" type="button" aria-label={`删除用户 ${index + 1}`} onClick={() => setDraft({ ...draft, members: draft.members.filter((_, i) => i !== index) })}><Trash2 size={17}/></button></div>)}
       </div>
       {error && <div className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-300"><AlertTriangle className="mt-0.5 shrink-0" size={17}/>{error}</div>}
       <button className="btn-primary sticky bottom-20 z-10 w-full gap-2 py-3.5 text-base shadow-xl shadow-lime/10 md:static" disabled={saving} onClick={save}>{saving ? <LoaderCircle className="animate-spin" size={18}/> : <Check size={18}/>}确认课程并保存</button>

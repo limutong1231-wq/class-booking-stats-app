@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     const base64 = Buffer.from(await image.arrayBuffer()).toString("base64");
     const result = await visionService.extract(
-      { dataUrl: `data:${image.type};base64,${base64}` },
+      { imageUrl: `data:${image.type};base64,${base64}` },
       {
         onAttempt: (event) => {
           debugLog.push({ event: "openai_attempt", ...event });

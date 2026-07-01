@@ -6,7 +6,7 @@
 | --- | --- |
 | 产品名称 | 团课约课截图统计 App |
 | 文档状态 | Draft |
-| 当前阶段 | Production Feature 1：截图上传记录 |
+| 当前阶段 | Phase 2：真实 OpenAI Vision 识别 |
 | 文档负责人 | 待指定 |
 | 最近更新 | 2026-07-01 |
 
@@ -196,3 +196,14 @@
 - 成功完成现有识别流程后进入上传结果页，再由用户继续人工确认。
 - Storage、数据库或识别失败必须向用户提供可理解的反馈。
 - 页面不得直接访问 Supabase，上传记录读写必须通过 UploadService 与 UploadRepository。
+
+## 22. Phase 2：真实 OpenAI Vision 识别
+
+- 默认使用 `auto` Provider：配置有效 `OPENAI_API_KEY` 时优先 OpenAI，否则回退 Mock。
+- 支持显式 `VISION_PROVIDER=openai` 或 `VISION_PROVIDER=mock`，便于生产校验和离线开发。
+- OpenAI 模型由 `OPENAI_VISION_MODEL` 配置，默认 `gpt-5.4-mini`。
+- 上传图片成功写入 Supabase Storage 后，将 Storage 图片 URL 作为 OpenAI Responses API 图像输入。
+- Structured Outputs 严格返回 `course_name`、`class_datetime`、`studio_name`、`instructor_name`、`members`。
+- 会员状态仅允许 `checked_in`、`reserved`、`absent`、`unknown`。
+- 识别失败保留 Storage 图片和上传记录，标记 `recognition_failed`，不得写入课程及统计数据。
+- 识别成功后进入结果页，再由用户进入人工确认并修改所有课程、会员及状态字段。

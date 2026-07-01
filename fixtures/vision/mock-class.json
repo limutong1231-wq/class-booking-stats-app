@@ -1,22 +1,11 @@
 {
-  "schema_version": "1.0",
   "course_name": "SUPERMONKEY 综合体能训练",
-  "class_time": "2026-07-01T19:30:00+08:00",
-  "store_name": "上海静安大悦城店",
-  "coach_name": "Alex",
-  "attendees": [
-    { "username": "王全祥", "attendance_status": "checked_in" },
-    { "username": "阿震", "attendance_status": "checked_in" },
-    { "username": "阿布", "attendance_status": "booked" }
-  ],
-  "raw_text": "SUPERMONKEY 综合体能训练\n07月01日 19:30\n上海静安大悦城店\n教练 Alex\n王全祥 已签到\n阿震 已签到\n阿布 已预约",
-  "warnings": ["当前为 Mock Vision 示例，请在人工确认后保存。"],
-  "confidence": {
-    "overall": 0.99,
-    "course_name": 0.99,
-    "class_time": 0.99,
-    "store_name": 0.99,
-    "coach_name": 0.99,
-    "attendees": 0.99
-  }
+  "class_datetime": "2026-07-01T19:30:00+08:00",
+  "studio_name": "上海静安大悦城店",
+  "instructor_name": "Alex",
+  "members": [
+    { "name": "王全祥", "status": "checked_in" },
+    { "name": "阿震", "status": "checked_in" },
+    { "name": "阿布", "status": "reserved" }
+  ]
 }

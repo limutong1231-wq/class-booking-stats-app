@@ -45,11 +45,11 @@ export const classService = {
   async saveConfirmed(body: unknown) {
     const visionPayload = confirmedVisionPayloadSchema.safeParse(body);
     const normalized: unknown = visionPayload.success ? {
-      course_name: visionPayload.data.vision.course_name, class_time: visionPayload.data.vision.class_time,
-      store_name: visionPayload.data.vision.store_name, coach_name: visionPayload.data.vision.coach_name,
+      course_name: visionPayload.data.vision.course_name, class_time: visionPayload.data.vision.class_datetime,
+      store_name: visionPayload.data.vision.studio_name, coach_name: visionPayload.data.vision.instructor_name,
       source_image_url: visionPayload.data.source_image_url, image_hash: visionPayload.data.image_hash,
-      raw_ocr_text: visionPayload.data.vision.raw_text,
-      attendees: visionPayload.data.vision.attendees.map((attendee) => ({ username: attendee.username, checked_in: attendee.attendance_status === "checked_in" })),
+      raw_ocr_text: JSON.stringify(visionPayload.data.vision),
+      attendees: visionPayload.data.vision.members.map((member) => ({ username: member.name, checked_in: member.status === "checked_in" })),
     } : body;
     const parsed = legacyPayloadSchema.safeParse(normalized);
     if (!parsed.success) throw new ClassValidationError("请检查课程和用户信息", parsed.error.flatten());
