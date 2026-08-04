@@ -22,7 +22,7 @@ export const classRepository = {
     return (data ?? []).map((item) => ({ id: item.id, course_name: item.course_name, class_time: item.class_time, store_name: item.store_name, coach_name: item.coach_name, attendee_count: item.class_attendees[0]?.count ?? 0 }));
   },
   async getById(id: string): Promise<ClassDetail | null> {
-    const { data, error } = await createAdminClient().from("classes").select("id, course_name, class_time, store_name, coach_name, class_attendees(id, username, checked_in)").eq("id", id).maybeSingle();
+    const { data, error } = await createAdminClient().from("classes").select("id, course_name, class_time, store_name, coach_name, class_attendees(id, member_id, username, checked_in)").eq("id", id).maybeSingle();
     if (error) throw error;
     return data as ClassDetail | null;
   },

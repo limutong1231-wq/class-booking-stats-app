@@ -6,6 +6,9 @@
 
 ### Added
 
+- 新增完整 Member CRM：真实会员列表、大小写不敏感搜索、5 种排序、分页与响应式会员卡片。
+- 会员详情页增加累计/本月/近 30 天/近 90 天统计、最近 12 个月补零趋势、出勤状态筛选和课程历史分页。
+- 会员路由优先使用 `member_id`；历史兼容数据使用最早出勤 UUID 作为不可见路由标识，并预留未来会员合并 service 契约。
 - 新增 `/statistics` 真实数据月度 Dashboard，展示课程、签到、活跃会员、签到率、最近课程与三类排行榜。
 - 新增基于 URL `month=YYYY-MM` 的上一月、下一月和月份选择，非法参数自动回退上海时区当前月。
 - 新增 Statistics Repository、Service、Feature facade 和服务端页面分层，统计只读取 Supabase 现有 `classes` / `class_attendees` 真实数据。

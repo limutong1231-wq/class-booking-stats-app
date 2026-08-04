@@ -110,3 +110,11 @@ classes ──< class_attendees >── members
 V2 新增 `gyms`、`courses`、`class_sessions`、`attendances`、`uploads`、`vision_jobs`，并复用稳定身份表 `coaches`、`members`。迁移只新增对象，不修改当前页面依赖的 `classes`、`class_attendees`。
 
 `class_sessions.legacy_class_id` 和 `attendances.legacy_attendee_id` 为后续可验证回填提供一对一映射。当前 Repository 继续读取 MVP 表，待双写与数据校验完成后再切换到 V2。
+
+## 11. Member CRM 身份兼容策略
+
+- 稳定会员主键已预留为 `members.id` / `class_attendees.member_id`，Member CRM 优先使用该关联。
+- 现有生产出勤记录的 `member_id` 尚未回填，因此兼容读取按完全一致的 `username` 分组，不自动合并别名、大小写差异或中英文变体。
+- 兼容路由使用最早出勤 UUID，不使用显示名称作 URL 唯一标识。
+- 不同昵称可能属于同一会员，是当前数据的已知身份风险；后续需通过明确审核的会员合并流程处理。
+- Sprint 3 不新增 migration、不回填 `member_id`、不修改任何已保存课程或出勤数据。

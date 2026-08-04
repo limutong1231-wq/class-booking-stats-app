@@ -37,13 +37,13 @@ services/
   upload.service.ts   Hashing, duplicate detection, Vision and Storage orchestration
   vision.service.ts   Provider selection, prompt, retry and output normalization
   system.service.ts   Runtime health/status composition
-  member.service.ts   Member aggregation, monthly counts and history
+  member.service.ts   Member CRM aggregation, search, sorting, paging and trends
   statistics.service.ts Monthly KPI and ranking aggregation
 repositories/
   class.repository.ts       Legacy class persistence adapter
   attendance.repository.ts  Attendance fact queries
   upload.repository.ts      Storage persistence
-  member.repository.ts      Checked-in member history reads
+  member.repository.ts      Batched member attendance fact reads
   statistics.repository.ts  Monthly class and attendance fact reads
   supabase/client.ts         Server-only Supabase client factory
 types/
@@ -138,17 +138,24 @@ the browser.
 Page → feature/server facade → ClassService/SystemService → Repository → Supabase
 ```
 
-### Member Center Phase 1
+### Member CRM
 
 ```text
-/members or /members/[username]
+/members or /members/[id]
   → features/members/server
-  → MemberService groups username histories and calculates Shanghai monthly counts
-  → MemberRepository reads checked-in attendance and related class facts
+  → MemberRepository performs one bounded query for attendance + class facts
+  → MemberService groups identities and calculates lifetime/rolling/monthly metrics
+  → MemberService applies search, sorting, pagination, status filters and 12-month trends
   → legacy class_attendees/classes compatibility store
 ```
 
-Phase 1 deliberately keeps username identity inside the Repository/Service boundary. A later V2 cutover can replace it with stable `member_id` without changing page components.
+Identity resolution prefers `class_attendees.member_id` whenever populated. The
+current production records predate member linking, so the compatibility path
+groups exact captured usernames and uses the earliest attendance UUID as the
+opaque route ID. This avoids exposing names in URLs and does not merge or mutate
+existing data, but identical people using different nicknames remain separate.
+`MemberMergeService` is reserved as a typed contract for a later approved
+identity-management sprint; Sprint 3 performs no merge or backfill.
 
 ### Attendance management
 

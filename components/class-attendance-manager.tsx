@@ -65,7 +65,7 @@ function AttendanceGroup({ title, hint, attendees, checkedIn, onToggle }: { titl
       <button type="button" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left transition hover:bg-white/[.03]" aria-pressed={attendee.checked_in} onClick={() => onToggle(attendee.id)}>
         {checkedIn ? <CheckCircle2 className="shrink-0 text-lime" size={19}/> : <Clock3 className="shrink-0 text-amber-300" size={19}/>}<span className="min-w-0 flex-1 truncate">{attendee.username}</span><span className={`rounded-full px-2 py-1 text-xs ${checkedIn ? "bg-lime/10 text-lime" : "bg-amber-400/10 text-amber-200"}`}>{checkedIn ? "已签到" : "未签到"}</span>
       </button>
-      <Link href={`/members/${encodeURIComponent(attendee.username)}`} aria-label={`查看${attendee.username}的会员详情`} className="rounded-lg p-2 text-zinc-600 transition hover:bg-white/5 hover:text-white"><ExternalLink size={16}/></Link>
+      <Link href={`/members/${attendee.member_id ?? attendee.id}`} aria-label={`查看${attendee.username}的会员详情`} className="rounded-lg p-2 text-zinc-600 transition hover:bg-white/5 hover:text-white"><ExternalLink size={16}/></Link>
     </div>)}
   </div></section>;
 }

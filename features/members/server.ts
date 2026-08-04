@@ -1,4 +1,5 @@
 import { memberService } from "@/services/member.service";
+import type { MemberDetailQuery, MemberListQuery } from "@/types";
 
-export const getMemberList = (search?: string) => memberService.list(search);
-export const getMemberDetail = (username: string) => memberService.getDetail(username);
+export const getMemberList = (query?: MemberListQuery) => memberService.list(query);
+export const getMemberDetail = (id: string, query?: MemberDetailQuery) => memberService.getDetail(id, query);
