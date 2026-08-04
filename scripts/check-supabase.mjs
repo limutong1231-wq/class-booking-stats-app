@@ -56,6 +56,13 @@ for (const table of requiredTables) {
   // relation on some HEAD/count combinations, producing a false-positive startup check.
   const { error } = await supabase.from(table).select("id").limit(1);
   if (error) {
+    if (isConnectionError(error)) {
+      fail(
+        `无法连接 Supabase 项目 ${new URL(url).hostname}：${error.message}\n` +
+          "请确认 NEXT_PUBLIC_SUPABASE_URL 对应的项目仍然存在且未暂停，并检查本机 DNS/网络后重试。",
+      );
+    }
+
     fail(
       `数据库连接成功，但表 public.${table} 不可用：${error.message}\n` +
         "请先在 Supabase SQL Editor 按文件名顺序执行 supabase/migrations 中的全部 SQL。",
@@ -78,4 +85,11 @@ console.log(`✓ Storage Bucket 可访问：${bucket}`);
 function fail(message) {
   console.error(`\nSupabase 启动检查失败\n${message}\n`);
   process.exit(1);
+}
+
+function isConnectionError(error) {
+  const message = error instanceof Error ? error.message : String(error?.message ?? error);
+  return /fetch failed|failed to fetch|network|enotfound|econnrefused|econnreset|timeout/i.test(
+    message,
+  );
 }
