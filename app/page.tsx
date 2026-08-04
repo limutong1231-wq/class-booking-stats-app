@@ -8,7 +8,7 @@ const entries = [
   { href: "/upload", title: "上传课程截图", description: "上传、识别并人工确认", icon: Upload, primary: true },
   { href: "/classes", title: "查看课程记录", description: "浏览已保存课程和学员", icon: Dumbbell, primary: false },
   { href: "/members", title: "进入会员中心", description: "查看会员签到与历史课程", icon: UsersRound, primary: false },
-  { href: "/stats", title: "查看统计数据", description: "查看本月会员课次", icon: BarChart3, primary: false },
+  { href: "/statistics", title: "查看统计数据", description: "查看真实月度 Dashboard", icon: BarChart3, primary: false },
 ];
 
 export default async function HomePage() {

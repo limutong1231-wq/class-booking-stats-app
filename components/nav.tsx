@@ -7,7 +7,7 @@ export function Nav() {
       <Link className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm hover:bg-white/5" href="/upload"><Upload size={17}/>上传</Link>
       <Link className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm hover:bg-white/5" href="/classes"><Dumbbell size={17}/>课程</Link>
       <Link className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-white/5 md:px-4" href="/members"><UsersRound size={17}/>会员</Link>
-      <Link className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm hover:bg-white/5" href="/stats"><BarChart3 size={17}/>统计</Link>
+      <Link className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm hover:bg-white/5" href="/statistics"><BarChart3 size={17}/>统计</Link>
     </div>
   </nav>;
 }

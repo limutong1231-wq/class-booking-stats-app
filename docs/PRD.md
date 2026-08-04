@@ -207,3 +207,12 @@
 - 会员状态仅允许 `checked_in`、`reserved`、`absent`、`unknown`。
 - 识别失败保留 Storage 图片和上传记录，标记 `recognition_failed`，不得写入课程及统计数据。
 - 识别成功后进入结果页，再由用户进入人工确认并修改所有课程、会员及状态字段。
+
+## 23. Sprint 2：真实数据统计 Dashboard
+
+- `/statistics` 按 `Asia/Shanghai` 自然月读取已保存课程与出勤真实数据。
+- 展示课程数、签到人次、未签到人次、平均到课、去重参与会员和签到率。
+- 展示最近 10 节课程、教练课程、热门课程与会员出勤 Top 10，排名相同时按中文名称排序。
+- 支持 `month=YYYY-MM` URL 参数、月份选择及前后月切换；非法参数回退当前月。
+- 查询和聚合必须分别放在 Repository 与 Service，页面不得直接访问 Supabase。
+- 保留 `/stats` 现有会员课次与 CSV 能力，不改变上传、识别、确认与保存链路。

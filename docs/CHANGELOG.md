@@ -6,6 +6,9 @@
 
 ### Added
 
+- 新增 `/statistics` 真实数据月度 Dashboard，展示课程、签到、活跃会员、签到率、最近课程与三类排行榜。
+- 新增基于 URL `month=YYYY-MM` 的上一月、下一月和月份选择，非法参数自动回退上海时区当前月。
+- 新增 Statistics Repository、Service、Feature facade 和服务端页面分层，统计只读取 Supabase 现有 `classes` / `class_attendees` 真实数据。
 - 建立项目文档体系：PRD、路线图、数据库设计、API 设计和变更日志。
 - README 增加文档导航、开发流程和安全说明。
 - 增加 Sprint 1 长期数据模型的增量迁移 SQL。

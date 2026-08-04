@@ -1,4 +1,4 @@
-import type { AttendanceFact, AttendanceRecordUpdate, ClassDetail, ClassListItem, CreateClassInput, MemberAttendanceHistory, ScreenshotUpload, ScreenshotUploadStatus } from "@/types";
+import type { AttendanceFact, AttendanceRecordUpdate, ClassDetail, ClassListItem, CreateClassInput, MemberAttendanceHistory, MonthlyStatisticsClassFact, ScreenshotUpload, ScreenshotUploadStatus } from "@/types";
 
 export interface ClassRepository {
   isConfigured(): boolean;
@@ -19,3 +19,6 @@ export interface UploadRepository {
   getRecordById(id: string): Promise<ScreenshotUpload | null>;
 }
 export interface MemberRepository { findCheckedInHistory(username?: string, exact?: boolean): Promise<Array<MemberAttendanceHistory & { username: string }>>; }
+export interface StatisticsRepository {
+  findClassesForPeriod(input: { start: string; end: string }): Promise<MonthlyStatisticsClassFact[]>;
+}

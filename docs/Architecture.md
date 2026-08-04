@@ -29,6 +29,7 @@ features/
   home/               Home-page server query facade
   classes/            Class-list/detail server query facade
   members/            Member-list/detail server query facade
+  statistics/         Monthly dashboard server query facade
   uploads/            Browser draft/session handoff
 services/
   class.service.ts    Validation, Vision-to-persistence mapping, class orchestration
@@ -37,11 +38,13 @@ services/
   vision.service.ts   Provider selection, prompt, retry and output normalization
   system.service.ts   Runtime health/status composition
   member.service.ts   Member aggregation, monthly counts and history
+  statistics.service.ts Monthly KPI and ranking aggregation
 repositories/
   class.repository.ts       Legacy class persistence adapter
   attendance.repository.ts  Attendance fact queries
   upload.repository.ts      Storage persistence
   member.repository.ts      Checked-in member history reads
+  statistics.repository.ts  Monthly class and attendance fact reads
   supabase/client.ts         Server-only Supabase client factory
 types/
   domain.ts            Canonical domain entities
@@ -50,6 +53,7 @@ types/
   upload.ts            Upload workflow contracts
   vision.ts            Versioned Vision schema and types
   members.ts           Member Center view contracts
+  stats.ts             Legacy statistics and monthly Dashboard contracts
 ```
 
 ## 3. Canonical ER model
@@ -111,6 +115,22 @@ GET /api/stats or /api/export
   → StatsService applies checked-in rules and aggregates per member name
   → API returns the existing response/CSV contract
 ```
+
+### Monthly statistics Dashboard
+
+```text
+/statistics?month=YYYY-MM (server component)
+  → statistics feature facade validates/falls back to the current Shanghai month
+  → StatisticsService calculates Shanghai month boundaries
+  → StatisticsRepository performs one bounded classes query with nested attendance facts
+  → StatisticsService calculates KPIs, recent 10 classes and top-10 rankings
+  → server-rendered Dashboard returns real data, empty state or a safe error state
+```
+
+The Dashboard continues to read the active compatibility store (`classes` and
+`class_attendees`). It selects only display and aggregation fields, excludes
+soft-deleted classes, and never exposes the Supabase service-role credential to
+the browser.
 
 ### Server-rendered pages
 
