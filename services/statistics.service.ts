@@ -1,4 +1,5 @@
 import { statisticsRepository } from "@/repositories/statistics.repository";
+import { memberIdentityKey } from "@/lib/member-identity";
 import type { MonthlyStatistics, StatisticsRankingItem } from "@/types";
 
 const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
@@ -40,11 +41,12 @@ export const statisticsService = {
       increment(courses, cleanLabel(classItem.course_name, "未命名课程"));
 
       for (const attendee of classItem.attendees) {
-        const username = attendee.username.trim();
-        if (username) activeMembers.add(username);
+        const label = (attendee.member_display_name ?? attendee.username).trim();
+        const identity = memberIdentityKey({ member_id: attendee.member_id, captured_username: attendee.username });
+        if (label) activeMembers.add(identity);
         if (attendee.checked_in) {
           checkedInCount += 1;
-          if (username) increment(members, username);
+          if (label) incrementIdentity(members, identity, label);
         } else {
           notCheckedInCount += 1;
         }
@@ -83,13 +85,18 @@ function increment(target: Map<string, number>, label: string) {
   target.set(label, (target.get(label) ?? 0) + 1);
 }
 
+function incrementIdentity(target: Map<string, number>, identity: string, label: string) {
+  const key = `${identity}\u0000${label}`;
+  target.set(key, (target.get(key) ?? 0) + 1);
+}
+
 function cleanLabel(value: string, fallback: string) {
   return value.trim() || fallback;
 }
 
 function toRanking(values: Map<string, number>, limit: number): StatisticsRankingItem[] {
   return [...values.entries()]
-    .map(([label, count]) => ({ label, count }))
+    .map(([key, count]) => ({ label: key.includes("\u0000") ? key.split("\u0000")[1] : key, count }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "zh-CN"))
     .slice(0, limit);
 }

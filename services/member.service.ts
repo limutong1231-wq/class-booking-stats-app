@@ -1,4 +1,5 @@
 import { memberRepository } from "@/repositories/member.repository";
+import { memberIdentityKey } from "@/lib/member-identity";
 import type {
   MemberAttendanceFact,
   MemberAttendanceHistory,
@@ -50,9 +51,7 @@ export const memberService = {
     const facts = await memberRepository.findAttendanceFacts();
     const now = new Date();
     const groups = groupMemberFacts(facts);
-    const group = [...groups.values()].find((candidate) =>
-      identityFor(candidate).id === id || candidate.some((fact) => fact.attendance_id === id),
-    );
+    const group = groups.get(`member:${id}`);
     if (!group?.length) return null;
 
     const status = STATUS_FILTERS.has(query.status as MemberAttendanceStatusFilter)
@@ -85,7 +84,7 @@ export const memberService = {
 function groupMemberFacts(facts: MemberAttendanceFact[]) {
   const groups = new Map<string, MemberAttendanceFact[]>();
   for (const fact of facts) {
-    const key = fact.member_id ? `member:${fact.member_id}` : `legacy:${fact.username}`;
+    const key = memberIdentityKey({ member_id: fact.member_id, captured_username: fact.username });
     const current = groups.get(key) ?? [];
     current.push(fact);
     groups.set(key, current);
@@ -107,7 +106,8 @@ function summarizeGroup(group: MemberAttendanceFact[], now: Date): MemberListIte
   return {
     id,
     identity_source: source,
-    username: latest.username,
+    username: latest.member_display_name ?? latest.username,
+    aliases: [...new Set(group.flatMap((fact) => fact.aliases))],
     total_classes: new Set(group.map((fact) => fact.class_id)).size,
     total_check_ins: checkedIn.length,
     total_not_checked_in: group.length - checkedIn.length,
@@ -123,8 +123,7 @@ function summarizeGroup(group: MemberAttendanceFact[], now: Date): MemberListIte
 function identityFor(group: MemberAttendanceFact[]) {
   const memberId = group.find((fact) => fact.member_id)?.member_id;
   if (memberId) return { id: memberId, source: "member" as const };
-  const earliestAttendanceId = [...group].sort((a, b) => Date.parse(a.class_time) - Date.parse(b.class_time) || a.attendance_id.localeCompare(b.attendance_id))[0].attendance_id;
-  return { id: earliestAttendanceId, source: "legacy_attendance" as const };
+  return { id: memberIdentityKey({ captured_username: group[0]?.username }), source: "legacy_name" as const };
 }
 
 function buildTrend(group: MemberAttendanceFact[], now: Date): MemberMonthlyTrend[] {

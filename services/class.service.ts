@@ -2,6 +2,7 @@ import { z } from "zod";
 import { classRepository, DuplicateImageError } from "@/repositories/class.repository";
 import { visionExtractionSchema } from "@/types/vision";
 import type { AttendanceRecordUpdate, CreateClassInput } from "@/types";
+import { assertNoDuplicateMemberNames } from "@/lib/member-identity";
 
 const legacyPayloadSchema = z.object({
   course_name: z.string().trim().min(1), class_time: z.string().datetime({ offset: true }), store_name: z.string().trim(), coach_name: z.string().trim(),
@@ -53,7 +54,9 @@ export const classService = {
     } : body;
     const parsed = legacyPayloadSchema.safeParse(normalized);
     if (!parsed.success) throw new ClassValidationError("请检查课程和用户信息", parsed.error.flatten());
-    const input: CreateClassInput = { ...parsed.data, attendees: [...new Map(parsed.data.attendees.map((item) => [item.username, item])).values()] };
+    try { assertNoDuplicateMemberNames(parsed.data.attendees.map((item) => item.username)); }
+    catch (error) { throw new ClassValidationError(error instanceof Error ? error.message : "签到名单包含重复会员"); }
+    const input: CreateClassInput = parsed.data;
     return classRepository.create(input);
   },
 };

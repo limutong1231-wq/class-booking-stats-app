@@ -111,6 +111,15 @@
 | --- | --- | --- | --- |
 | 2026-06-30 | 建立 PRD 基线 | Sprint 0 文档治理 | 待指定 |
 | 2026-06-30 | 产品定位升级为 AI 团课教练助手；确认长期数据模型 | Sprint 1 数据模型评审 | 待指定 |
+| 2026-08-05 | 会员身份切换为 workspace 内稳定 member UUID，精确匹配且禁止自动合并 | Sprint 4 Identity Foundation | 已确认方案 A |
+
+## 12.1 Sprint 4 Member Identity Foundation
+
+- 默认 workspace 为 `coach-insight`，历史 attendance 仅在 `member_id` 为空时安全回填。
+- 统一名称标准化为 NFKC、trim、空白折叠和英文大小写归一；不执行模糊匹配。
+- 人工确认保存必须原子创建/复用 member、alias、课程和 attendance。
+- 所有会员统计优先按 `member_id`，详情路由使用稳定会员 UUID。
+- 本 Sprint 仅提供重复候选与合并预览契约，不执行真实合并。
 
 ## 13. Sprint 1 第一阶段范围
 

@@ -29,11 +29,9 @@ export const classRepository = {
   async create(input: CreateClassInput) {
     const supabase = createAdminClient();
     const { attendees, ...classInput } = input;
-    const { data, error } = await supabase.from("classes").insert(classInput).select("id").single();
+    const { data, error } = await supabase.rpc("create_class_with_member_identities", { p_class: classInput, p_attendees: attendees });
     if (error) { if (error.code === "23505") throw new DuplicateImageError("这张截图已经保存过了"); throw error; }
-    const { error: attendeeError } = await supabase.from("class_attendees").insert(attendees.map((attendee) => ({ ...attendee, class_id: data.id })));
-    if (attendeeError) { await supabase.from("classes").delete().eq("id", data.id); throw attendeeError; }
-    return data.id as string;
+    return data as string;
   },
   async updateAttendance(records: AttendanceRecordUpdate[]) {
     if (!records.length) return;

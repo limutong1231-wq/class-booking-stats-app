@@ -103,7 +103,7 @@ POST /api/upload
   → confirmation page receives PendingClassUpload
   → POST /api/classes
   → ClassService validates confirmed Vision JSON
-  → ClassRepository writes class + attendees with rollback on failure
+  → ClassRepository calls one atomic member-identity/class/attendance RPC
 ```
 
 ### Statistics
@@ -112,7 +112,7 @@ POST /api/upload
 GET /api/stats or /api/export
   → StatsService calculates Shanghai period boundaries
   → AttendanceRepository loads attendance facts
-  → StatsService applies checked-in rules and aggregates per member name
+  → StatsService applies checked-in rules and aggregates by member_id
   → API returns the existing response/CSV contract
 ```
 
@@ -149,13 +149,13 @@ Page → feature/server facade → ClassService/SystemService → Repository →
   → legacy class_attendees/classes compatibility store
 ```
 
-Identity resolution prefers `class_attendees.member_id` whenever populated. The
-current production records predate member linking, so the compatibility path
-groups exact captured usernames and uses the earliest attendance UUID as the
-opaque route ID. This avoids exposing names in URLs and does not merge or mutate
-existing data, but identical people using different nicknames remain separate.
-`MemberMergeService` is reserved as a typed contract for a later approved
-identity-management sprint; Sprint 3 performs no merge or backfill.
+Identity resolution uses `members.id` and joins `members.display_name` plus active
+aliases. The one-time Sprint 4 backfill links historical rows without overwriting an
+existing link. A normalized-name fallback remains only for unlinked legacy rows; it is
+never counted together with the stable path and cannot produce a member detail URL.
+New course saves resolve/create members and aliases and create all attendance rows in
+one PostgreSQL transaction. `MemberMergeService` detects candidates and previews only;
+real merging remains disabled pending explicit authorization and rollback auditing.
 
 ### Attendance management
 
@@ -171,7 +171,7 @@ The browser submits only attendee IDs and desired states. Usernames and `class_i
 
 ## 5. Compatibility strategy
 
-1. `202607010002_architecture_v2.sql` only creates new tables/columns.
+1. `202607010002_architecture_v2.sql` remains untouched; Sprint 4 uses the focused `202608050001_member_identity_foundation.sql` migration.
 2. Current repositories continue using `classes` and `class_attendees`, so existing data and UI remain unchanged.
 3. V2 tables include `legacy_class_id` and `legacy_attendee_id` for deterministic backfill.
 4. A later sprint can add dual-write inside repositories without touching pages, components, or API contracts.

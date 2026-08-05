@@ -8,6 +8,8 @@ export type MemberAttendanceFact = {
   attendance_id: UUID;
   member_id: UUID | null;
   username: string;
+  member_display_name: string | null;
+  aliases: string[];
   checked_in: boolean;
   class_id: UUID;
   course_name: string;
@@ -27,9 +29,10 @@ export type MemberAttendanceHistory = {
 };
 
 export type MemberListItem = {
-  id: UUID;
-  identity_source: "member" | "legacy_attendance";
+  id: string;
+  identity_source: "member" | "legacy_name";
   username: string;
+  aliases: string[];
   total_classes: number;
   total_check_ins: number;
   total_not_checked_in: number;
@@ -70,8 +73,9 @@ export type MemberMonthlyTrend = {
 
 export type MemberDetail = {
   id: UUID;
-  identity_source: "member" | "legacy_attendance";
+  identity_source: "member" | "legacy_name";
   username: string;
+  aliases: string[];
   total_classes: number;
   total_check_ins: number;
   total_not_checked_in: number;
@@ -97,5 +101,24 @@ export type MemberDetailQuery = {
 
 // Reserved contract for a later, explicitly approved identity-management sprint.
 // No merge or data mutation is performed by the current Member CRM.
-export type MergeMembersInput = { source_member_id: UUID; target_member_id: UUID };
-export interface MemberMergeService { merge(input: MergeMembersInput): Promise<void>; }
+export type MergeMembersInput = { source_member_id: UUID; target_member_id: UUID; reason: string; actor: string };
+export type MemberMergePreview = { source_member_id: UUID; target_member_id: UUID; attendance_count: number; alias_count: number; warnings: string[] };
+export type PotentialMemberDuplicate = { normalized_name: string; member_ids: UUID[]; reason: "same_normalized_name" | "same_normalized_alias" };
+export interface MemberMergeService {
+  findPotentialDuplicates(): Promise<PotentialMemberDuplicate[]>;
+  previewMerge(input: MergeMembersInput): Promise<MemberMergePreview>;
+  mergeMembers(input: MergeMembersInput): Promise<never>;
+}
+
+export type MemberIdentityDiagnostics = {
+  workspace_count: number;
+  workspace_id: UUID | null;
+  member_count: number;
+  alias_count: number;
+  linked_attendance_count: number;
+  unlinked_attendance_count: number;
+  attendance_count: number;
+  legacy_fallback_count: number;
+  dry_run: Record<string, unknown>;
+  latest_audit: { created_at: ISODateTime; operation_type: string; metadata: Record<string, unknown> } | null;
+};

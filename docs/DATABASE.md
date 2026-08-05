@@ -10,6 +10,8 @@
 - 基础迁移：`supabase/migrations/202606300001_sprint1_foundation.sql`
 - V2 架构迁移：`supabase/migrations/202607010002_architecture_v2.sql`
 - 截图上传迁移：`supabase/migrations/202607010003_screenshot_uploads.sql`
+- 会员身份迁移：`supabase/migrations/202608050001_member_identity_foundation.sql`
+- UUID 聚合修复：`supabase/migrations/202608050002_fix_member_identity_backfill_uuid.sql`
 
 ## 2. 实体关系
 
@@ -111,10 +113,18 @@ V2 新增 `gyms`、`courses`、`class_sessions`、`attendances`、`uploads`、`v
 
 `class_sessions.legacy_class_id` 和 `attendances.legacy_attendee_id` 为后续可验证回填提供一对一映射。当前 Repository 继续读取 MVP 表，待双写与数据校验完成后再切换到 V2。
 
-## 11. Member CRM 身份兼容策略
+## 11. Member CRM 稳定身份策略
 
 - 稳定会员主键已预留为 `members.id` / `class_attendees.member_id`，Member CRM 优先使用该关联。
-- 现有生产出勤记录的 `member_id` 尚未回填，因此兼容读取按完全一致的 `username` 分组，不自动合并别名、大小写差异或中英文变体。
-- 兼容路由使用最早出勤 UUID，不使用显示名称作 URL 唯一标识。
-- 不同昵称可能属于同一会员，是当前数据的已知身份风险；后续需通过明确审核的会员合并流程处理。
-- Sprint 3 不新增 migration、不回填 `member_id`、不修改任何已保存课程或出勤数据。
+- 默认 workspace 为 `coach-insight`；会员唯一身份使用 `members.id`。
+- 标准化规则为 NFKC、trim、连续空白折叠和英文大小写归一；标点与 emoji 保留。
+- `captured_username` 保留截图/确认时昵称，`username` 保持兼容原值。
+- 新课程由 `create_class_with_member_identities` 原子写入 member、alias、class 与 attendance，禁止 N+1 和半成品数据。
+- 仅 `member_id is null` 的旧记录允许 fallback；详情路由只接受 `members.id`。
+- 合并功能未启用，不同昵称不会自动归并。详见 `docs/MEMBER_IDENTITY.md`。
+
+生产回填结果（2026-08-05）：默认 workspace 1 个、member 22 个、有效
+alias 22 条、attendance 22 条且 `member_id` 全部非空；原有课程仍为 1 节，
+签到 21 条、未签到 1 条。修复 migration 移除了 PostgreSQL 不支持的 UUID
+聚合，改为先确认唯一名称组再直接 join member。执行顺序和人工回滚方案见
+`docs/MEMBER_IDENTITY.md`。
